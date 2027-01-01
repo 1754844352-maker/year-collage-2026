@@ -961,6 +961,20 @@ html, body {
   .topbar {
     padding: 10px 12px;
     gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .brand-group {
+    justify-content: space-between;
+  }
+  .mode-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .mode-btn {
+    white-space: nowrap;
+    padding: 7px 10px;
   }
   .brand-sub {
     display: none;
