@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 年度总结拼图工坊 · 9宫格日历手帐模板</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1 class="brand-title">年度总结拼图工坊</h1>
+          <p class="brand-sub">小红书同款 · 9张3:4日历手帐全套可替换模板</p>
+        </div>
+        <label class="year-pill" title="切换日历年份（自动重算星期排布）">
+          <span>年份</span>
+          <select id="yearSelect">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </label>
+        <span id="saveStatus" class="save-badge">已就绪</span>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="视图模式">
+        <button id="btnModeGrid" class="mode-btn is-active" type="button">九宫格总览</button>
+        <button id="btnModeSingle" class="mode-btn" type="button">单卡精修</button>
+      </div>
+
+      <div class="action-group">
+        <button id="btnBatchImport" class="btn btn-secondary" type="button" title="一次选择多张照片，自动按顺序填入当前卡或全套空位">
+          批量导入照片
+        </button>
+        <button id="btnExportCard" class="btn btn-secondary" type="button">
+          导出当前单卡
+        </button>
+        <button id="btnExportGrid" class="btn btn-secondary" type="button">
+          导出九宫格总图
+        </button>
+        <button id="btnExportZip" class="btn btn-primary" type="button">
+          一键打包 10 张 (ZIP)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Overview: 9-Grid Showcase -->
+      <section id="gridView" class="grid-view">
+        <div class="grid-intro">
+          <div>
+            <h2>2026 全年 9 宫格总览</h2>
+            <p>点击任意卡片进入精修模式，或直接将本地照片拖放到卡片上自动替换槽位。</p>
+          </div>
+          <div class="grid-legend">
+            <span id="totalProgressText">已替换 0 / 57 处照片</span>
+          </div>
+        </div>
+        <div id="gridShowcase" class="grid-showcase"></div>
+      </section>
+
+      <!-- Single Card Studio -->
+      <section id="singleView" class="single-view is-hidden">
+        <!-- Left Month Filmstrip -->
+        <aside class="filmstrip" aria-label="月份卡片列表">
+          <div class="filmstrip-head">9张套装导航</div>
+          <div id="filmstripList" class="filmstrip-list"></div>
+        </aside>
+
+        <!-- Center Interactive Canvas Stage -->
+        <div class="stage-col">
+          <div class="stage-meta">
+            <span id="activeCardTitle" class="stage-title">01 · January 一月</span>
+            <span class="stage-hint">点击照片选中 · 双击或拖入图片替换 · 拖拽微调构图 · 滚轮缩放</span>
+          </div>
+
+          <div id="canvasDropZone" class="canvas-frame">
+            <canvas id="studioCanvas" width="1350" height="1800"></canvas>
+            <div id="dropOverlay" class="drop-overlay is-hidden">
+              <div class="drop-overlay-inner">松手即可替换照片（多选将顺次填入本卡）</div>
+            </div>
+          </div>
+
+          <!-- Floating Slot Quick Controls -->
+          <div class="slot-toolbar">
+            <div class="slot-toolbar-name">
+              <span class="slot-dot"></span>
+              <span id="selectedSlotLabel">未选择（当前：背景大图）</span>
+            </div>
+            <div class="slot-toolbar-actions">
+              <button id="btnReplaceSelected" class="btn btn-primary btn-sm" type="button">替换图片</button>
+              <label class="zoom-control">
+                <span>缩放</span>
+                <input id="zoomSlider" type="range" min="1" max="2.5" step="0.02" value="1" />
+                <span id="zoomVal" class="zoom-val">1.00x</span>
+              </label>
+              <button id="btnResetCrop" class="btn btn-ghost btn-sm" type="button">复位构图</button>
+              <button id="btnRestoreSlot" class="btn btn-ghost btn-sm" type="button">恢复示例</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Inspector Panel -->
+        <aside class="inspector">
+          <div class="inspector-tabs" role="tablist">
+            <button class="tab-btn is-active" data-tab="photos" type="button">换图与滤镜</button>
+            <button class="tab-btn" data-tab="texts" type="button">日期与文案</button>
+            <button class="tab-btn" data-tab="export" type="button">画质与导出</button>
+          </div>
+
+          <!-- Tab 1: Photos & Filters -->
+          <div id="tab-photos" class="tab-pane is-active">
+            <div class="pane-section">
+              <div class="pane-head">
+                <h3>照片槽位列表</h3>
+                <button id="btnCardBatch" class="link-btn" type="button">批量填满本卡</button>
+              </div>
+              <div id="slotList" class="slot-list"></div>
+            </div>
+
+            <div class="pane-section">
+              <div class="pane-head">
+                <h3>选中槽位胶片滤镜</h3>
+              </div>
+              <div id="filterGrid" class="filter-grid"></div>
+              <div class="filter-apply-row">
+                <button id="btnFilterCard" class="btn btn-ghost btn-sm" type="button">应用到本卡全部</button>
+                <button id="btnFilterAll" class="btn btn-ghost btn-sm" type="button">应用到全套9张</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Dates & Texts -->
+          <div id="tab-texts" class="tab-pane">
+            <div class="pane-section">
+              <h3>日历高亮日期</h3>
+              <p class="pane-desc">修改该月份圆圈标记的纪念日日期</p>
+              <div id="highlightDayList" class="form-stack"></div>
+            </div>
+            <div class="pane-section">
+              <h3>手帐文字与贴纸内容</h3>
+              <p class="pane-desc">实时同步渲染到画布中，支持换行</p>
+              <div id="textFieldList" class="form-stack"></div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Quality & Export -->
+          <div id="tab-export" class="tab-pane">
+            <div class="pane-section">
+              <h3>导出参数</h3>
+              <div class="form-stack">
+                <label class="field-label">
+                  <span>单卡导出分辨率</span>
+                  <select id="exportScaleSelect">
+                    <option value="1.5">高清 1350 × 1800 px（推荐）</option>
+                    <option value="2">超清 4K · 1800 × 2400 px</option>
+                    <option value="1">轻量 900 × 1200 px</option>
+                  </select>
+                </label>
+                <label class="field-label">
+                  <span>导出文件格式</span>
+                  <select id="exportFormatSelect">
+                    <option value="image/png">PNG 无损画质</option>
+                    <option value="image/jpeg">JPG 高清（体积更小）</option>
+                  </select>
+                </label>
+                <label class="field-label">
+                  <span>九宫格总图拼缝</span>
+                  <select id="gridGutterSelect">
+                    <option value="0">无缝拼接（0 px）</option>
+                    <option value="16">手帐白边（16 px）</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="pane-section">
+              <h3>画面质感微调</h3>
+              <div class="form-stack">
+                <label class="field-label">
+                  <span>胶片颗粒感：<strong id="grainVal">25%</strong></span>
+                  <input id="grainSlider" type="range" min="0" max="0.5" step="0.05" value="0.25" />
+                </label>
+                <label class="check-row">
+                  <input id="toggleStickers" type="checkbox" checked />
+                  <span>显示手帐贴纸、夹子与手写装饰</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pane-section danger-zone">
+              <h3>重置与缓存</h3>
+              <p class="pane-desc">所有更换的照片与文案自动保存在本地浏览器，刷新不丢失。</p>
+              <div class="reset-row">
+                <button id="btnResetCard" class="btn btn-secondary btn-sm" type="button">恢复本卡默认</button>
+                <button id="btnResetAll" class="btn btn-danger btn-sm" type="button">清空全套缓存</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input id="singleFileInput" type="file" accept="image/*" hidden />
+  <input id="batchFileInput" type="file" accept="image/*" multiple hidden />
+
+  <!-- Export High-Res Preview Modal (supports mobile/WeChat long-press save) -->
+  <div id="exportModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="exportModalTitle">高清成品已生成</h3>
+        <button id="btnCloseModal" class="modal-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-tip">📱 手机 / 微信用户：长按下方图片即可保存到相册</div>
+      <div class="modal-preview-wrap">
+        <img id="exportPreviewImg" alt="高清导出预览" />
+      </div>
+      <div class="modal-actions">
+        <button id="btnModalDownload" class="btn btn-primary" type="button">直接下载文件</button>
+        <button id="btnModalClose2" class="btn btn-secondary" type="button">返回继续编辑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Splash -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <div class="loading-title">正在准备 2026 手帐拼图工坊...</div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <!-- Plain non-module scripts for 100% file:// offline compatibility -->
+  <script defer src="./assets/demo-assets.js"></script>
+  <script defer src="./assets/templates.js"></script>
+  <script defer src="./assets/renderer.js"></script>
+  <script defer src="./assets/zip-export.js"></script>
+  <script defer src="./assets/app.js"></script>
+</body>
+</html>
